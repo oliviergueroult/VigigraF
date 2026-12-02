@@ -340,7 +340,9 @@ let undo=[];let dirty=false;let caps={artifact:null,downloads:null};let D=null;
 
 // brouillon local
 const APP_KEY='graphicage-appli-donnees';
+const DATA_V='289fc72783bf';
 function mergeLib(st){
+  if(!st||st.dataV!==DATA_V)return null; // données enregistrées avec une ancienne version des graphiques : ignorées
   const L=JSON.parse(JSON.stringify(LIB));
   if(st&&st.lines){for(const id in st.lines){if(!L.lines[id])continue;const g=st.lines[id].graphs||{};for(const k in g)if(L.lines[id].graphs[k])L.lines[id].graphs[k]=g[k];}
     if(st.calendar)L.calendar=st.calendar;L.savedAt=st.savedAt;return L;}
@@ -349,7 +351,7 @@ function mergeLib(st){
   return null;
 }
 try{const raw=localStorage.getItem(APP_KEY);if(raw){const m=mergeLib(JSON.parse(raw));if(m)LIB=m;}}catch(e){}
-function persist(){try{localStorage.setItem(APP_KEY,JSON.stringify(LIB));}catch(e){}}
+function persist(){try{LIB.dataV=DATA_V;localStorage.setItem(APP_KEY,JSON.stringify(LIB));}catch(e){}}
 function saveDraft(){LIB.savedAt=new Date().toISOString();dirty=false;persist();}
 let installEvt=null;
 
@@ -596,7 +598,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=`<span class="status">Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 02/12 23h03</span>`;
+  const st=`<span class="status">Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 03/12 00h03</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="165" height="40">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
