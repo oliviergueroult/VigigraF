@@ -26,11 +26,11 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
   --f-display:"Barlow Condensed","Arial Narrow",sans-serif;--f-body:"IBM Plex Sans",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --paper:#0E1318;--sheet:#151C23;--ink:#E5EAF0;--muted:#94A1AF;--rule:#2A3440;--band:#18212A;--band2:#1D2731;
+  --paper:#000000;--sheet:#151C23;--ink:#E5EAF0;--muted:#94A1AF;--rule:#2A3440;--band:#18212A;--band2:#1D2731;
   --accent:#F2558F;--accent-soft:#3A1A27;--warn:#F0A64A;--warn-soft:#33240F;--ok:#5CC08A;
   --l12:#4E8FD6;--lb5:#C08A3E;--l12b:#F08A3A;--l12s:#5DB35C;--l535:#A57BDA;--hlp:#6B7785;--depot:#55606E;--depot-ink:#FFFFFF;--timone:#E8BC3A;--timone-ink:#231A02;--enligne:#25AFAD;--euro:#CDAEF3;--euro-ink:#22103A;--riau:#6534AE;--garage:#C9D2DC;--garage-ink:#11161C;color-scheme:dark}}
 :root[data-theme="dark"]{
-  --paper:#0E1318;--sheet:#151C23;--ink:#E5EAF0;--muted:#94A1AF;--rule:#2A3440;--band:#18212A;--band2:#1D2731;
+  --paper:#000000;--sheet:#151C23;--ink:#E5EAF0;--muted:#94A1AF;--rule:#2A3440;--band:#18212A;--band2:#1D2731;
   --accent:#F2558F;--accent-soft:#3A1A27;--warn:#F0A64A;--warn-soft:#33240F;--ok:#5CC08A;
   --l12:#4E8FD6;--lb5:#C08A3E;--l12b:#F08A3A;--l12s:#5DB35C;--l535:#A57BDA;--hlp:#6B7785;--depot:#55606E;--depot-ink:#FFFFFF;--timone:#E8BC3A;--timone-ink:#231A02;--enligne:#25AFAD;--euro:#CDAEF3;--euro-ink:#22103A;--riau:#6534AE;--garage:#C9D2DC;--garage-ink:#11161C;color-scheme:dark}
 *{box-sizing:border-box}
@@ -601,7 +601,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=`<span class="status">Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 04/12 09h48</span>`;
+  const st=`<span class="status">Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 04/12 21h00</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="182" height="44">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
