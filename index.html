@@ -219,6 +219,7 @@ header.top .eyebrow,header.top .status,header.top .help,header.top small{color:#
 .homebar .tlab,.homebar .field,.homebar .status{color:#fff!important}
 /* iPhone (iOS 26) : la zone de l'heure est AU-DESSUS de la page ; bande noire fixe placée au-dessus du haut de la page pour masquer le contenu qui y défile */
 body::before{content:"";position:fixed;top:-300px;left:0;right:0;height:300px;background:#000;z-index:1000;pointer-events:none}
+html.kpon #lq,html.kpon #q{font-size:16px!important}
 /* Pavé de saisie tactile (fond noir, titres blancs) */
 .kp{position:fixed;inset:0;z-index:2000}.kpbg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
 .kpsheet{position:absolute;left:0;right:0;bottom:0;background:#000;border-top:1px solid #2A2F36;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
@@ -617,7 +618,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=`<span class="status">Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 05/12 07h36</span>`;
+  const st=`<span class="status">Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 05/12 07h50</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
@@ -1265,9 +1266,14 @@ window.addEventListener('appinstalled',()=>{installEvt=null;render();});
 // Pavé de saisie sur écran tactile (comme Vigibus) : recherche = chiffres ; Tour = lettres + chiffres
 (function(){
   if(!KP)return;
+  document.documentElement.classList.add('kpon');
   const LET=['A','B','C','E','M','N','R','S','T'];
   let kp=null,el=null,val='';
   function close(){if(kp){kp.remove();kp=null;}el=null;}
+  // le pavé garde la taille de l'écran même si la page est zoomée
+  function fit(){if(!kp)return;const v=window.visualViewport;if(!v){return;}const z=v.scale||1;
+    Object.assign(kp.style,{inset:'auto',left:v.offsetLeft+'px',top:v.offsetTop+'px',width:(v.width*z)+'px',height:(v.height*z)+'px',transform:'scale('+(1/z)+')',transformOrigin:'0 0'});}
+  if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);}
   function show(){const d=kp&&kp.querySelector('.kpd');if(d)d.textContent=val;if(el)el.value=val;}
   function ok(){const id=el&&el.id;const v=val;close();
     if(id==='lq'){ui.lq=v;const i=document.getElementById('lq');if(i){i.value=v;i.blur();}goFind();}
@@ -1278,7 +1284,7 @@ window.addEventListener('appinstalled',()=>{installEvt=null;render();});
     if(letters){LET.forEach(k=>h+=key(k));}
     for(let n=1;n<=9;n++)h+=key(String(n));
     h+=key('DEL','kpdel')+key('0')+key('OK','kpok')+'</div></div>';
-    kp=document.createElement('div');kp.className='kp';kp.innerHTML=h;document.body.appendChild(kp);show();
+    kp=document.createElement('div');kp.className='kp';kp.innerHTML=h;document.body.appendChild(kp);fit();show();try{t.blur();}catch(e){}
     kp.addEventListener('click',e=>{if(e.target.classList.contains('kpbg')){close();if(document.activeElement)document.activeElement.blur();return;}
       const b=e.target.closest('.kpk');if(!b)return;const k=b.dataset.k;
       if(k==='DEL')val=val.slice(0,-1);else if(k==='OK'){ok();return;}else if(val.length<10)val+=k;show();});}
