@@ -235,6 +235,7 @@ html.ro .calbox textarea{border:0!important;background:transparent!important;res
 .edchips{display:flex;flex-wrap:wrap;gap:6px}
 .edchips button{font-family:var(--f-mono);font-size:12.5px;padding:4px 9px}
 .edchips button.on{border:2px solid var(--ink);font-weight:700}
+.edchips.big button{font-size:14px;padding:7px 12px}
 .edr{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--rule);font-size:12.5px}
 .edr .edk{min-width:132px;font-weight:600}
 .edr select{max-width:210px;font-size:12.5px}
@@ -623,6 +624,7 @@ function render(){
   ${toolbar()}
   <div class="board${ui.full?' full':''}">${ui.full?`<div class="fullbar"><b>${esc(CL)}</b><span class="muted">${esc(JL[ui.pick.jour])}${ui.pick.jour==='vacances'?'':' '+esc(PL[ui.pick.periode])} · ${esc(ui.entry&&ui.entry.pdf||S.version)}</span><span class="sp"></span><label class="field">Largeur <input id="zoomf" type="range" min="56" max="110" step="2" value="${ui.cw}" style="width:100px"></label><button data-act="unfull" title="Quitter le plein écran (Échap)">✕ Quitter</button></div>`:''}<div class="scroller">${board()}</div></div>
   ${communique()}
+  ${G?`<section class="panel edcard">${edCard()}</section>`:''}
   <section class="panel overview" aria-live="polite">${drawerOpen?panel():homePanel()}</section>
   </div>`;
   const sc=app.querySelector('.scroller');
@@ -642,7 +644,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 20h32</span>`:`<span class="status">Version du 14/12 20h32</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 20h38</span>`:`<span class="status">Version du 14/12 20h38</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
@@ -874,7 +876,7 @@ function homePanel(){
   </div>
   <p class="help" style="margin:0">Règles déduites des PDF : avec elles, tous les tours des communiqués d'origine (lignes 12 et 74) retombent exactement sur leurs valeurs.</p>
   </div><div class="ov-col">${calendarPanel()}
-  </div></div>${G?edChips(true):''}${gestionBar()}`;
+  </div></div>${gestionBar()}`;
 }
 function calendarPanel(){
   const cal=LIB.calendar||{};const fr=d=>{const [y,m,j]=d.split('-');return `${j}/${m}/${y}`;};
@@ -957,6 +959,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cnext]');i
   if(same){go();return;}
   change(()=>{const i=S.courses.findIndex(x=>x.id===o.id);S.courses[i]=Object.assign({},cur,o);ui.err='';});go();
 });
+function edCard(){
+  const cur=ui.sel||(ui.course&&ui.course.sc)||'';
+  return `<h2>Modifier un tour</h2><p class="help" style="margin:0">Choisissez le tour : il se surligne dans le graphique et dans le communiqué, et sa première course s'ouvre pour être modifiée. Vous pouvez aussi toucher directement une case horaire du graphique.</p><div class="edchips big">${D.tours.map(sc=>`<button data-edsc="${esc(sc)}" class="${sc===cur?'on':''}">${esc(sc)}</button>`).join('')}</div>`;
+}
 function edChips(aide){
   const cur=ui.sel||(ui.course&&ui.course.sc)||'';
   return `<div class="edbox"><h3>Modifier un tour</h3>${aide?`<p class="help" style="margin:0">Choisissez le tour : il se surligne dans le graphique et dans le communiqué, et sa première course s'ouvre pour être modifiée.</p>`:''}<div class="edchips">${D.tours.map(sc=>`<button data-edsc="${esc(sc)}" class="${sc===cur?'on':''}">${esc(sc)}</button>`).join('')}</div></div>`;
