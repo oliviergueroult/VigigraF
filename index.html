@@ -244,7 +244,7 @@ header.top .gbar{margin-top:0}header.top .gbar .field,header.top .gbar .help{col
 .edr input.mono{width:66px}
 .edh{margin-top:8px;font-weight:700;font-size:13px}
 .edt{padding:2px 0 2px 24px;border-bottom:0}
-.cform{grid-template-columns:repeat(6,minmax(0,1fr))!important}.cform input:not([type=checkbox]),.cform select{height:36px;box-sizing:border-box;line-height:22px;padding-top:6px;padding-bottom:6px}.cform select{-webkit-appearance:none;appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23667' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:10px 6px}.cform>label{grid-column:span 1}.cform>.s2{grid-column:span 2}.cform>.s3{grid-column:span 3}.cform>.full{grid-column:1/-1}.cform .cnext button{height:36px;font-weight:600}
+.cform{grid-template-columns:repeat(6,minmax(0,1fr))!important}.cform input:not([type=checkbox]),.cform select{height:36px;box-sizing:border-box;line-height:22px;padding-top:6px;padding-bottom:6px}.cform select{-webkit-appearance:none;appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23667' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:10px 6px}.cform>label{grid-column:span 1}.cform>.s2{grid-column:span 2}.cform>.s3{grid-column:span 3}.cform>.full{grid-column:1/-1}.cform .cnext button{height:36px;font-weight:600;width:100%}
 @media (max-width:640px){.cform{grid-template-columns:1fr 1fr!important}.cform>label,.cform>.s2,.cform>.s3{grid-column:span 1}.cform>.full{grid-column:1/-1}}
 .edt .edk{min-width:108px;font-weight:400}
 .gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
@@ -626,7 +626,7 @@ function render(){
   ${toolbar()}
   <div class="board${ui.full?' full':''}">${ui.full?`<div class="fullbar"><b>${esc(CL)}</b><span class="muted">${esc(JL[ui.pick.jour])}${ui.pick.jour==='vacances'?'':' '+esc(PL[ui.pick.periode])} · ${esc(ui.entry&&ui.entry.pdf||S.version)}</span><span class="sp"></span><label class="field">Largeur <input id="zoomf" type="range" min="56" max="110" step="2" value="${ui.cw}" style="width:100px"></label><button data-act="unfull" title="Quitter le plein écran (Échap)">✕ Quitter</button></div>`:''}<div class="scroller">${board()}</div></div>
   ${communique()}
-  ${G?`<section class="panel edcard">${edCard()}${ui.mode==='course'&&ui.course?`<div class="edcourse">${coursePanel()}</div>`:''}${gestionBar()}</section>`:''}
+  ${G?`<section class="panel edcard">${edCard()}${ui.mode==='course'&&ui.course?`<style>#board g.c-reg[data-id="${ui.course.id}"] rect{stroke:#E0115F!important;stroke-width:4px!important;filter:drop-shadow(0 0 5px rgba(224,17,95,.75))}#board g.c-reg[data-id="${ui.course.id}"] text{font-weight:800!important}</style><div class="edcourse">${coursePanel()}</div>`:''}${gestionBar()}</section>`:''}
   <section class="panel overview" aria-live="polite">${drawerOpen&&!(G&&ui.mode==='course')?panel():homePanel()}</section>
   </div>`;
   const sc=app.querySelector('.scroller');
@@ -646,7 +646,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 21h02</span>`:`<span class="status">Version du 14/12 21h02</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 21h14</span>`:`<span class="status">Version du 14/12 21h14</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
@@ -953,8 +953,9 @@ function edTour(sc){
 }
 function tourCourses(sc){if(!D.P[sc])return [];const out=[];for(const p of D.P[sc])for(const id of p.ids){const x=S.courses.find(y=>y.id===id);if(x&&x.f!==x.to&&!out.includes(x))out.push(x);}return out;}
 function nextOf(c){const sc=ui.sel||c.sc;const L=tourCourses(sc);const i=L.findIndex(x=>x.id===c.id);return i>=0?L[i+1]||null:null;}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-cnext]');if(!t||!G||!ui.course)return;
-  const cur=S.courses.find(x=>x.id===ui.course.id);if(!cur)return;const n=nextOf(cur);if(!n)return;
+function prevOf(c){const sc=ui.sel||c.sc;const L=tourCourses(sc);const i=L.findIndex(x=>x.id===c.id);return i>0?L[i-1]:null;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cnext],[data-cprev]');if(!t||!G||!ui.course)return;
+  const cur=S.courses.find(x=>x.id===ui.course.id);if(!cur)return;const n=t.dataset.cprev?prevOf(cur):nextOf(cur);if(!n)return;
   const o=readCourse();if(typeof o==='string'){ui.err=o;const er=document.getElementById('f-err');if(er)er.textContent=o;return;}
   const K=['sv','l','t','s','f','to','d','a','sc'];const same=K.every(k=>(o[k]||'')===(cur[k]||''))&&JSON.stringify(o.rel||null)===JSON.stringify(cur.rel||null);
   const go=()=>{ui.sel=ui.sel||cur.sc;openCourse(n.id);};
@@ -1064,7 +1065,8 @@ function coursePanel(){
     <label>Sens<select id="f-s"><option ${c.s==='Aller'?'selected':''}>Aller</option><option ${c.s==='Retour'?'selected':''}>Retour</option><option value="" ${!c.s?'selected':''}>—</option></select></label>
     <label class="s3">Départ${lieu('f-f',c.f)}</label>
     <label class="s3">Arrivée${lieu('f-to',c.to)}</label>
-    <label class="s2">Heure de départ<input id="f-d" class="mono" value="${hm(c.d)}" inputmode="numeric"></label>
+    <label class="cnext">&nbsp;${!isNew&&G&&prevOf(c)?`<button type="button" data-cprev="1">← Précédent</button>`:`<span class="muted" style="font-size:12px;padding-top:9px">${isNew?'':'Première course du tour'}</span>`}</label>
+    <label>Heure de départ<input id="f-d" class="mono" value="${hm(c.d)}" inputmode="numeric"></label>
     <label>Temps de trajet<input id="f-tt" class="mono" value="${hm(c.a-c.d)}" inputmode="numeric"></label>
     <label class="s2">Heure d'arrivée<input id="f-a" class="mono" value="${hm(c.a)}" inputmode="numeric"></label>
     <label class="cnext">&nbsp;${!isNew&&G&&nextOf(c)?`<button type="button" data-cnext="1">Suivant →</button>`:`<span class="muted" style="font-size:12px;padding-top:9px">${isNew?'':'Dernière course du tour'}</span>`}</label>
@@ -1310,7 +1312,7 @@ document.addEventListener('click',async e=>{
     catch(err){t.disabled=false;t.textContent='Enregistrer la version';const msg=err&&err.code==='conflict'?'Une autre version a été enregistrée entre-temps ; la page va se recharger.':(err&&(err.code==='not_granted'||err.code==='not_writer'))?"Vous n'avez pas le droit d'enregistrer cette page. Exportez en CSV pour garder vos modifications.":"L'enregistrement a échoué. Vos modifications restent dans ce navigateur.";
       const st=document.querySelector('.status');if(st){st.textContent=msg;st.classList.add('dirty');}}
     return;}
-  if(t.dataset.id&&G){const c=S.courses.find(x=>x.id===+t.dataset.id);if(c){if(!(c.rel&&c.rel.sc&&c.rel.sc===ui.sel))ui.sel=c.sc||ui.sel;ui.svSel=null;ui.q=ui.sel||'';openCourse(c.id);const pn=document.querySelector('.edcard');if(pn)pn.scrollIntoView({block:'start',behavior:'smooth'});return;}}
+  if(t.dataset.id&&G){const c=S.courses.find(x=>x.id===+t.dataset.id);if(c){if(!(c.rel&&c.rel.sc&&c.rel.sc===ui.sel))ui.sel=c.sc||ui.sel;ui.svSel=null;ui.q=ui.sel||'';openCourse(c.id);return;}}
   if(t.dataset.id){
     // dans le graphique : 1er toucher = surligner le tour (graphique + communiqué), 2e toucher sur ce tour = détail de la course
     if(t.classList.contains('c-reg')){const c=S.courses.find(x=>x.id===+t.dataset.id);if(c&&c.sc&&D.P[c.sc]&&ui.sel!==c.sc&&!(c.rel&&c.rel.sc===ui.sel)){selectTour(c.sc,true);return;}}
