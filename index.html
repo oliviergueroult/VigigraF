@@ -236,6 +236,8 @@ html.ro .calbox textarea{border:0!important;background:transparent!important;res
 .edchips button{font-family:var(--f-mono);font-size:12.5px;padding:4px 9px}
 .edchips button.on{border:2px solid var(--ink);font-weight:700}
 .edchips.big button{font-size:14px;padding:7px 12px}
+.panel.edcard{position:static!important;max-height:none!important;overflow:visible!important}
+header.top .gbar{margin-top:0}header.top .gbar .field,header.top .gbar .help{color:#fff!important}header.top .gbar button.ghost{color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;background:transparent!important;padding:4px 10px}header.top .gbar .gtag{display:none}
 .edr{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--rule);font-size:12.5px}
 .edr .edk{min-width:132px;font-weight:600}
 .edr select{max-width:210px;font-size:12.5px}
@@ -644,12 +646,12 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 20h42</span>`:`<span class="status">Version du 14/12 20h42</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 20h49</span>`:`<span class="status">Version du 14/12 20h49</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
     <h1><span class="ln" style="background:var(--timone);color:var(--timone-ink)">${esc(MAIN().hubName.toUpperCase())}</span>${LEG().map(x=>badge(x.l)).join('')} Graphique &amp; Communiqué</h1></div>`}
-    <div class="actions">${st}
+    <div class="actions">${st}${G&&ui.view!=='home'?'':gestionBar()}
       ${installEvt?`<button class="primary" data-act="install">Installer l'appli</button>`:''}
       <input type="file" id="fileopen" accept=".json,application/json" hidden>
     </div></header>`;
@@ -685,7 +687,7 @@ function homeView(){
     <label class="field">le <input id="lqd" type="date" value="${esc(qd)}"></label></div>
     <span class="status">${ids.length} ligne${ids.length>1?'s':''}</span></div><div id="tresw">${tourResults()}</div>
   <div class="lgrid">${shown.map(tile).join('')||`<p class="help">Aucune ligne ne correspond à « ${esc(q)} ».</p>`}</div>
-  <section class="panel overview"><div class="ov-grid"><div class="ov-col">${calendarPanel()}</div>${G?`<div class="ov-col"><h3>Ajouter une ligne</h3><p class="help" style="margin:0">Envoyez les PDF de graphicage de la ligne (semaine, samedi, dimanche, vacances, inter, été) : ils sont lus, contrôlés contre leur communiqué, puis ajoutés ici.</p></div>`:''}</div>${gestionBar()}</section>`;
+  <section class="panel overview"><div class="ov-grid"><div class="ov-col">${calendarPanel()}</div>${G?`<div class="ov-col"><h3>Ajouter une ligne</h3><p class="help" style="margin:0">Envoyez les PDF de graphicage de la ligne (semaine, samedi, dimanche, vacances, inter, été) : ils sont lus, contrôlés contre leur communiqué, puis ajoutés ici.</p></div>`:''}</div></section>`;
 }
 function picker(){
   const has=(j,p)=>LN().catalog.some(e=>e.jour===j&&e.periode===p);
@@ -876,7 +878,7 @@ function homePanel(){
   </div>
   <p class="help" style="margin:0">Règles déduites des PDF : avec elles, tous les tours des communiqués d'origine (lignes 12 et 74) retombent exactement sur leurs valeurs.</p>
   </div><div class="ov-col">${calendarPanel()}
-  </div></div>${G?'':gestionBar()}`;
+  </div></div>`;
 }
 function calendarPanel(){
   const cal=LIB.calendar||{};const fr=d=>{const [y,m,j]=d.split('-');return `${j}/${m}/${y}`;};
