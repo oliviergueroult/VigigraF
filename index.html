@@ -387,7 +387,9 @@ function mergeLib(st){
   return null;
 }
 const GHASH='11ab44c1280a8a23a69ab0bf3d3dbda5214429be8e7b4a6783d825a1184e01a9';
-let G=false;try{G=sessionStorage.getItem('vg-gestion')==='1'&&!document.documentElement.classList.contains('vgb');}catch(e){}
+// mode gestion : jamais dans Vigibus, ni sur téléphone / tablette (écran tactile), ni dans l'appli installée
+const GOK=(()=>{try{return !document.documentElement.classList.contains('vgb')&&!matchMedia('(pointer:coarse)').matches&&!matchMedia('(display-mode: standalone)').matches;}catch(e){return false;}})();
+let G=false;try{G=GOK&&sessionStorage.getItem('vg-gestion')==='1';}catch(e){}
 if(!G)document.documentElement.classList.add('ro');
 // les modifications enregistrées sur l'appareil ne sont reprises qu'en mode gestion
 if(G){try{const raw=localStorage.getItem(APP_KEY);if(raw){const m=mergeLib(JSON.parse(raw));if(m)LIB=m;}}catch(e){}}
@@ -639,7 +641,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 19h21</span>`:`<span class="status">Version du 14/12 19h21</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 19h56</span>`:`<span class="status">Version du 14/12 19h56</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
@@ -945,7 +947,7 @@ function edTour(sc){
   <p class="help" style="margin:0">Changer un temps de trajet déplace le départ suivant ; changer un départ recalcule le temps de trajet qui le précède. Les temps du tour, le communiqué et les contrôles se recalculent.</p></div>`;
 }
 function gestionBar(){
-  if(document.documentElement.classList.contains('vgb'))return '';
+  if(!GOK)return '';
   if(G)return `<div class="gbar"><span class="gtag">Mode gestion</span><button data-gact="export">Télécharger les modifications</button><button data-gact="quit">Quitter le mode gestion</button><span class="help">Les modifications restent sur cet appareil. Pour les publier à tous, envoyez le fichier téléchargé au concepteur.</span></div>`;
   if(ui.gAsk)return `<div class="gbar"><label class="field">Code gestion <input id="gcode" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-lpignore="true" style="width:130px;-webkit-text-security:disc"></label><button data-gact="ok">Valider</button>${ui.gErr?`<span class="err">${esc(ui.gErr)}</span>`:''}</div>`;
   return `<div class="gbar"><button class="ghost" data-gact="ask">Accès gestion</button></div>`;
