@@ -240,6 +240,8 @@ html.ro .calbox textarea{border:0!important;background:transparent!important;res
 .edr input.mono{width:66px}
 .edh{margin-top:8px;font-weight:700;font-size:13px}
 .edt{padding:2px 0 2px 24px;border-bottom:0}
+.cform{grid-template-columns:repeat(6,minmax(0,1fr))!important}.cform>label{grid-column:span 1}.cform>.s2{grid-column:span 2}.cform>.s3{grid-column:span 3}.cform>.full{grid-column:1/-1}
+@media (max-width:640px){.cform{grid-template-columns:1fr 1fr!important}.cform>label,.cform>.s2,.cform>.s3{grid-column:span 1}.cform>.full{grid-column:1/-1}}
 .edt .edk{min-width:108px;font-weight:400}
 .gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
 .gtag{background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:12px;padding:3px 8px;border-radius:4px}
@@ -637,7 +639,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 18h52</span>`:`<span class="status">Version du 14/12 18h52</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 19h15</span>`:`<span class="status">Version du 14/12 19h15</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
@@ -945,11 +947,19 @@ function edTour(sc){
 function gestionBar(){
   if(document.documentElement.classList.contains('vgb'))return '';
   if(G)return `<div class="gbar"><span class="gtag">Mode gestion</span><button data-gact="export">Télécharger les modifications</button><button data-gact="quit">Quitter le mode gestion</button><span class="help">Les modifications restent sur cet appareil. Pour les publier à tous, envoyez le fichier téléchargé au concepteur.</span></div>`;
-  if(ui.gAsk)return `<div class="gbar"><label class="field">Code gestion <input id="gcode" type="password" autocomplete="off" style="width:130px"></label><button data-gact="ok">Valider</button>${ui.gErr?`<span class="err">${esc(ui.gErr)}</span>`:''}</div>`;
+  if(ui.gAsk)return `<div class="gbar"><label class="field">Code gestion <input id="gcode" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-lpignore="true" style="width:130px;-webkit-text-security:disc"></label><button data-gact="ok">Valider</button>${ui.gErr?`<span class="err">${esc(ui.gErr)}</span>`:''}</div>`;
   return `<div class="gbar"><button class="ghost" data-gact="ask">Accès gestion</button></div>`;
 }
-async function gTry(){const el=document.getElementById('gcode');const v=(el&&el.value||'').trim().toUpperCase();
-  let h='';try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){}
+function sha256hex(str){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const by=[...unescape(encodeURIComponent(str))].map(c=>c.charCodeAt(0));const l=by.length*8;by.push(0x80);while(by.length%64!==56)by.push(0);for(let i=7;i>=0;i--)by.push(i>3?0:(l>>>(i*8))&255);
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const r=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<by.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(by[o+4*i]<<24)|(by[o+4*i+1]<<16)|(by[o+4*i+2]<<8)|by[o+4*i+3];
+    for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+    let [a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;}
+    H=H.map((x,i)=>(x+[a,b,c,d,e,f,g,h][i])|0);}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');}
+async function gTry(){const el=document.getElementById('gcode');const v=(el&&el.value||'').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  let h='';try{h=sha256hex(v);}catch(e){}
   if(h===GHASH){try{sessionStorage.setItem('vg-gestion','1');}catch(e){}location.reload();}
   else{ui.gErr='Code incorrect.';render();}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-gact]');if(!t)return;const a=t.dataset.gact;
@@ -1000,6 +1010,14 @@ document.addEventListener('change',e=>{
   });
 });
 function R0(){return S.rules;}
+// fiche Course : départ, arrivée et temps de trajet liés
+document.addEventListener('input',e=>{const id=e.target.id;if(!['f-d','f-a','f-tt'].includes(id))return;
+  const g=x=>document.getElementById(x);const d=parseHM(g('f-d').value),a=parseHM(g('f-a').value);
+  const tr=g('f-tt').value.trim();const t=/^\d{1,3}$/.test(tr)?+tr:parseHM(tr);
+  if(id==='f-tt'&&d!=null&&t!=null&&t>0)g('f-a').value=hm(d+t);
+  else if(id==='f-a'&&d!=null&&a!=null&&a>=d)g('f-tt').value=hm(a-d);
+  else if(id==='f-d'&&d!=null&&t!=null)g('f-a').value=hm(d+t);
+});
 function coursePanel(){
   const c=ui.course;const isNew=!c.id;
   const svOpts=[...new Set([...D.svs,...S.svOrder])].map(s=>`<option ${s===c.sv?'selected':''}>${esc(s)}</option>`).join('');
@@ -1007,19 +1025,20 @@ function coursePanel(){
   const tOpts=TYPES.map(t=>`<option ${t===c.t?'selected':''}>${t}</option>`).join('');
   const lieu=(id,v)=>`<select id="${id}">${Object.entries(LIEUX).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${k} · ${esc(n)}</option>`).join('')}</select>`;
   return `<h2>${isNew?'Nouvelle course':'Course · '+esc(c.sv)+' · '+hm(c.d)} <button class="ghost" data-act="close" aria-label="Revenir à la vue d'ensemble">✕ Vue d'ensemble</button></h2>
-  <div class="form" style="max-width:760px">
+  <div class="form cform" style="max-width:900px">
+    <label class="s2">Tour (au départ)<input id="f-sc" class="mono" list="tourlist" value="${esc(c.sc)}"></label>
     <label>Service voiture<select id="f-sv">${svOpts}</select></label>
     <label>Ligne<select id="f-l">${lOpts}</select></label>
     <label>Type<select id="f-t">${tOpts}</select></label>
     <label>Sens<select id="f-s"><option ${c.s==='Aller'?'selected':''}>Aller</option><option ${c.s==='Retour'?'selected':''}>Retour</option><option value="" ${!c.s?'selected':''}>—</option></select></label>
-    <label class="full">Départ${lieu('f-f',c.f)}</label>
-    <label>Heure de départ<input id="f-d" class="mono" value="${hm(c.d)}" inputmode="numeric"></label>
-    <label>Heure d'arrivée<input id="f-a" class="mono" value="${hm(c.a)}" inputmode="numeric"></label>
-    <label class="full">Arrivée${lieu('f-to',c.to)}</label>
-    <label class="full">Conducteur (tour) au départ<input id="f-sc" class="mono" list="tourlist" value="${esc(c.sc)}"></label>
+    <label class="s3">Départ${lieu('f-f',c.f)}</label>
+    <label class="s3">Arrivée${lieu('f-to',c.to)}</label>
+    <label class="s2">Heure de départ<input id="f-d" class="mono" value="${hm(c.d)}" inputmode="numeric"></label>
+    <label class="s2">Heure d'arrivée<input id="f-a" class="mono" value="${hm(c.a)}" inputmode="numeric"></label>
+    <label class="s2">Temps de trajet<input id="f-tt" class="mono" value="${hm(c.a-c.d)}" inputmode="numeric"></label>
     <label class="check full"><input id="f-rel" type="checkbox" ${c.rel?'checked':''}> Relève pendant cette course</label>
-    <label>Heure de relève<input id="f-relt" class="mono" value="${c.rel?hm(c.rel.t):''}" placeholder="10:03"></label>
-    <label>Tour qui relève<input id="f-relsc" class="mono" list="tourlist" value="${c.rel?esc(c.rel.sc):''}" placeholder="SC245"></label>
+    <label class="s2">Heure de relève<input id="f-relt" class="mono" value="${c.rel?hm(c.rel.t):''}" placeholder="10:03"></label>
+    <label class="s2">Tour qui relève<input id="f-relsc" class="mono" list="tourlist" value="${c.rel?esc(c.rel.sc):''}" placeholder="SC245"></label>
   </div>
   <div class="err" id="f-err">${esc(ui.err)}</div>
   <div class="actions">
