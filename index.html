@@ -240,7 +240,7 @@ html.ro .calbox textarea{border:0!important;background:transparent!important;res
 .edr input.mono{width:66px}
 .edh{margin-top:8px;font-weight:700;font-size:13px}
 .edt{padding:2px 0 2px 24px;border-bottom:0}
-.cform{grid-template-columns:repeat(6,minmax(0,1fr))!important}.cform>label{grid-column:span 1}.cform>.s2{grid-column:span 2}.cform>.s3{grid-column:span 3}.cform>.full{grid-column:1/-1}
+.cform{grid-template-columns:repeat(6,minmax(0,1fr))!important}.cform input:not([type=checkbox]),.cform select{height:36px;box-sizing:border-box;line-height:22px;padding-top:6px;padding-bottom:6px}.cform select{-webkit-appearance:none;appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23667' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:10px 6px}.cform>label{grid-column:span 1}.cform>.s2{grid-column:span 2}.cform>.s3{grid-column:span 3}.cform>.full{grid-column:1/-1}
 @media (max-width:640px){.cform{grid-template-columns:1fr 1fr!important}.cform>label,.cform>.s2,.cform>.s3{grid-column:span 1}.cform>.full{grid-column:1/-1}}
 .edt .edk{min-width:108px;font-weight:400}
 .gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
@@ -639,7 +639,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 19h15</span>`:`<span class="status">Version du 14/12 19h15</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 19h21</span>`:`<span class="status">Version du 14/12 19h21</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
