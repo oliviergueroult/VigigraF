@@ -235,7 +235,7 @@ html.ro .calbox textarea{border:0!important;background:transparent!important;res
 .edchips{display:flex;flex-wrap:wrap;gap:6px}
 .edchips button{font-family:var(--f-mono);font-size:12.5px;padding:4px 9px}
 .edchips button.on{border:2px solid var(--ink);font-weight:700}
-.edcourse{border-top:2px solid var(--rule);padding-top:12px;display:flex;flex-direction:column;gap:12px}.edcourse h2{font-size:22px}
+.edcourse{border-top:2px solid var(--rule);padding-top:12px;display:flex;flex-direction:column;gap:12px}.edcourse h2{font-size:22px}.edcourse h2 [data-act=close]{display:none!important}
 .panel.edcard{position:static!important;max-height:none!important;overflow:visible!important}
 header.top .gbar{margin-top:0}header.top .gbar .field,header.top .gbar .help{color:#fff!important}header.top .gbar button.ghost{color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;background:transparent!important;padding:4px 10px}header.top .gbar .gtag{display:none}
 .edr{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--rule);font-size:12.5px}
@@ -646,7 +646,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 21h14</span>`:`<span class="status">Version du 14/12 21h14</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 21h22</span>`:`<span class="status">Version du 14/12 21h22</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
