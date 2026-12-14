@@ -235,7 +235,7 @@ html.ro .calbox textarea{border:0!important;background:transparent!important;res
 .edchips{display:flex;flex-wrap:wrap;gap:6px}
 .edchips button{font-family:var(--f-mono);font-size:12.5px;padding:4px 9px}
 .edchips button.on{border:2px solid var(--ink);font-weight:700}
-.edchips.big button{font-size:14px;padding:7px 12px}
+.edcourse{border-top:2px solid var(--rule);padding-top:12px;display:flex;flex-direction:column;gap:12px}.edcourse h2{font-size:22px}
 .panel.edcard{position:static!important;max-height:none!important;overflow:visible!important}
 header.top .gbar{margin-top:0}header.top .gbar .field,header.top .gbar .help{color:#fff!important}header.top .gbar button.ghost{color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;background:transparent!important;padding:4px 10px}header.top .gbar .gtag{display:none}
 .edr{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--rule);font-size:12.5px}
@@ -626,8 +626,8 @@ function render(){
   ${toolbar()}
   <div class="board${ui.full?' full':''}">${ui.full?`<div class="fullbar"><b>${esc(CL)}</b><span class="muted">${esc(JL[ui.pick.jour])}${ui.pick.jour==='vacances'?'':' '+esc(PL[ui.pick.periode])} · ${esc(ui.entry&&ui.entry.pdf||S.version)}</span><span class="sp"></span><label class="field">Largeur <input id="zoomf" type="range" min="56" max="110" step="2" value="${ui.cw}" style="width:100px"></label><button data-act="unfull" title="Quitter le plein écran (Échap)">✕ Quitter</button></div>`:''}<div class="scroller">${board()}</div></div>
   ${communique()}
-  ${G?`<section class="panel edcard">${edCard()}</section>`:''}
-  <section class="panel overview" aria-live="polite">${drawerOpen?panel():homePanel()}</section>
+  ${G?`<section class="panel edcard">${edCard()}${ui.mode==='course'&&ui.course?`<div class="edcourse">${coursePanel()}</div>`:''}${gestionBar()}</section>`:''}
+  <section class="panel overview" aria-live="polite">${drawerOpen&&!(G&&ui.mode==='course')?panel():homePanel()}</section>
   </div>`;
   const sc=app.querySelector('.scroller');
   if(ui.resetScroll){sc.scrollLeft=0;sc.scrollTop=0;ui.resetScroll=false;}
@@ -646,7 +646,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 20h49</span>`:`<span class="status">Version du 14/12 20h49</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 21h02</span>`:`<span class="status">Version du 14/12 21h02</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
@@ -963,7 +963,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cnext]');i
 });
 function edCard(){
   const cur=ui.sel||(ui.course&&ui.course.sc)||'';
-  return `<h2>Modifier un tour</h2><p class="help" style="margin:0">Choisissez le tour : il se surligne dans le graphique et dans le communiqué, et sa première course s'ouvre pour être modifiée. Vous pouvez aussi toucher directement une case horaire du graphique.</p><div class="edchips big">${D.tours.map(sc=>`<button data-edsc="${esc(sc)}" class="${sc===cur?'on':''}">${esc(sc)}</button>`).join('')}</div>${gestionBar()}`;
+  return `<h2>Modifier un tour</h2><p class="help" style="margin:0">Choisissez le tour : il se surligne dans le graphique et dans le communiqué, et sa première course s'ouvre pour être modifiée. Vous pouvez aussi toucher directement une case horaire du graphique.</p><div class="edchips">${D.tours.map(sc=>`<button data-edsc="${esc(sc)}" class="${sc===cur?'on':''}">${esc(sc)}</button>`).join('')}</div>`;
 }
 function edChips(aide){
   const cur=ui.sel||(ui.course&&ui.course.sc)||'';
@@ -973,7 +973,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-edsc]');if
   const ids=D.P[sc].flatMap(p=>p.ids);const cs=S.courses.filter(x=>ids.includes(x.id));
   const by=(a,b)=>a.d-b.d;const mv=x=>x.f!==x.to;const c=cs.filter(x=>x.sc===sc&&mv(x)).sort(by)[0]||cs.filter(x=>x.sc===sc).sort(by)[0]||cs.sort(by)[0];if(!c)return;
   ui.sel=sc;ui.svSel=null;ui.q=sc;ui.edErr='';openCourse(c.id);
-  const pn=document.querySelector('section.panel.overview');if(pn)pn.scrollIntoView({block:'start'});
+  const pn=document.querySelector('.edcard');if(pn)pn.scrollIntoView({block:'start'});
 });
 function gestionBar(){
   if(!GOK)return '';
@@ -1055,7 +1055,7 @@ function coursePanel(){
   const lOpts=LORDER().map(l=>`<option ${l===c.l?'selected':''}>${l}</option>`).join('');
   const tOpts=TYPES.map(t=>`<option ${t===c.t?'selected':''}>${t}</option>`).join('');
   const lieu=(id,v)=>`<select id="${id}">${Object.entries(LIEUX).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${k} · ${esc(n)}</option>`).join('')}</select>`;
-  return `<h2>${isNew?'Nouvelle course':'Course · '+esc(c.sv)+' · '+hm(c.d)} <button class="ghost" data-act="close" aria-label="Revenir à la vue d'ensemble">✕ Vue d'ensemble</button></h2>
+  return `<h2>${isNew?'Nouvelle course':'Course · '+esc(c.sv)+' · '+hm(c.d)} <button class="ghost" data-act="close" aria-label="Revenir à la vue d'ensemble">✕ ${G?'Fermer':"Vue d'ensemble"}</button></h2>
   <div class="form cform" style="max-width:900px">
     <label class="s2">Tour (au départ)<input id="f-sc" class="mono" list="tourlist" value="${esc(c.sc)}"></label>
     <label>Service voiture<select id="f-sv">${svOpts}</select></label>
@@ -1077,7 +1077,7 @@ function coursePanel(){
     <button class="primary" data-act="apply">${isNew?'Ajouter':'Appliquer'}</button>
     ${isNew?'':`<button data-act="dup">Dupliquer</button><button class="danger" data-act="del">${ui.confirmDel?'Confirmer la suppression':'Supprimer'}</button>`}
   </div>
-  ${!isNew&&c.sc?`<button class="ghost" data-sc="${esc(c.sc)}" style="align-self:flex-start">Voir le tour ${esc(c.sc)} →</button>`:''}${G?edChips(false):''}`;
+  ${!isNew&&c.sc?`<button class="ghost" data-sc="${esc(c.sc)}" style="align-self:flex-start">Voir le tour ${esc(c.sc)} →</button>`:''}`;
 }
 function csvPanel(){
   return `<h2>Export CSV <button class="ghost" data-act="close" aria-label="Fermer">✕</button></h2>
@@ -1310,7 +1310,7 @@ document.addEventListener('click',async e=>{
     catch(err){t.disabled=false;t.textContent='Enregistrer la version';const msg=err&&err.code==='conflict'?'Une autre version a été enregistrée entre-temps ; la page va se recharger.':(err&&(err.code==='not_granted'||err.code==='not_writer'))?"Vous n'avez pas le droit d'enregistrer cette page. Exportez en CSV pour garder vos modifications.":"L'enregistrement a échoué. Vos modifications restent dans ce navigateur.";
       const st=document.querySelector('.status');if(st){st.textContent=msg;st.classList.add('dirty');}}
     return;}
-  if(t.dataset.id&&G){const c=S.courses.find(x=>x.id===+t.dataset.id);if(c){if(!(c.rel&&c.rel.sc&&c.rel.sc===ui.sel))ui.sel=c.sc||ui.sel;ui.svSel=null;ui.q=ui.sel||'';openCourse(c.id);return;}}
+  if(t.dataset.id&&G){const c=S.courses.find(x=>x.id===+t.dataset.id);if(c){if(!(c.rel&&c.rel.sc&&c.rel.sc===ui.sel))ui.sel=c.sc||ui.sel;ui.svSel=null;ui.q=ui.sel||'';openCourse(c.id);const pn=document.querySelector('.edcard');if(pn)pn.scrollIntoView({block:'start',behavior:'smooth'});return;}}
   if(t.dataset.id){
     // dans le graphique : 1er toucher = surligner le tour (graphique + communiqué), 2e toucher sur ce tour = détail de la course
     if(t.classList.contains('c-reg')){const c=S.courses.find(x=>x.id===+t.dataset.id);if(c&&c.sc&&D.P[c.sc]&&ui.sel!==c.sc&&!(c.rel&&c.rel.sc===ui.sel)){selectTour(c.sc,true);return;}}
