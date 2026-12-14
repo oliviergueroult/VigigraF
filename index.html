@@ -234,6 +234,7 @@ html.ro .calbox textarea{border:0!important;background:transparent!important;res
 .edbox{margin-top:18px;padding-top:14px;border-top:2px solid var(--rule);display:flex;flex-direction:column;gap:8px}
 .edchips{display:flex;flex-wrap:wrap;gap:6px}
 .edchips button{font-family:var(--f-mono);font-size:12.5px;padding:4px 9px}
+.edchips button.on{border:2px solid var(--ink);font-weight:700}
 .edr{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--rule);font-size:12.5px}
 .edr .edk{min-width:132px;font-weight:600}
 .edr select{max-width:210px;font-size:12.5px}
@@ -641,7 +642,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 19h56</span>`:`<span class="status">Version du 14/12 19h56</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 20h12</span>`:`<span class="status">Version du 14/12 20h12</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
@@ -873,7 +874,7 @@ function homePanel(){
   </div>
   <p class="help" style="margin:0">Règles déduites des PDF : avec elles, tous les tours des communiqués d'origine (lignes 12 et 74) retombent exactement sur leurs valeurs.</p>
   </div><div class="ov-col">${calendarPanel()}
-  </div></div>${G?`<div class="edbox"><h3>Modifier un tour</h3><p class="help" style="margin:0">Choisissez le tour : il se surligne dans le graphique et dans le communiqué, et son déroulé s'ouvre pour être modifié.</p><div class="edchips">${D.tours.map(sc=>`<button data-sc="${esc(sc)}">${esc(sc)}</button>`).join('')}</div></div>`:''}${gestionBar()}`;
+  </div></div>${G?edChips(true):''}${gestionBar()}`;
 }
 function calendarPanel(){
   const cal=LIB.calendar||{};const fr=d=>{const [y,m,j]=d.split('-');return `${j}/${m}/${y}`;};
@@ -946,6 +947,16 @@ function edTour(sc){
   <div class="actions"><button data-act="undo">Annuler la dernière modification</button></div>
   <p class="help" style="margin:0">Changer un temps de trajet déplace le départ suivant ; changer un départ recalcule le temps de trajet qui le précède. Les temps du tour, le communiqué et les contrôles se recalculent.</p></div>`;
 }
+function edChips(aide){
+  const cur=ui.sel||(ui.course&&ui.course.sc)||'';
+  return `<div class="edbox"><h3>Modifier un tour</h3>${aide?`<p class="help" style="margin:0">Choisissez le tour : il se surligne dans le graphique et dans le communiqué, et sa première course s'ouvre pour être modifiée.</p>`:''}<div class="edchips">${D.tours.map(sc=>`<button data-edsc="${esc(sc)}" class="${sc===cur?'on':''}">${esc(sc)}</button>`).join('')}</div></div>`;
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-edsc]');if(!t||!G)return;const sc=t.dataset.edsc;if(!D.P[sc])return;
+  const ids=D.P[sc].flatMap(p=>p.ids);const cs=S.courses.filter(x=>ids.includes(x.id));
+  const by=(a,b)=>a.d-b.d;const mv=x=>x.f!==x.to;const c=cs.filter(x=>x.sc===sc&&mv(x)).sort(by)[0]||cs.filter(x=>x.sc===sc).sort(by)[0]||cs.sort(by)[0];if(!c)return;
+  ui.sel=sc;ui.svSel=null;ui.q=sc;ui.edErr='';openCourse(c.id);
+  const pn=document.querySelector('section.panel.overview');if(pn)pn.scrollIntoView({block:'start'});
+});
 function gestionBar(){
   if(!GOK)return '';
   if(G)return `<div class="gbar"><span class="gtag">Mode gestion</span><button data-gact="export">Télécharger les modifications</button><button data-gact="quit">Quitter le mode gestion</button><span class="help">Les modifications restent sur cet appareil. Pour les publier à tous, envoyez le fichier téléchargé au concepteur.</span></div>`;
@@ -1047,7 +1058,7 @@ function coursePanel(){
     <button class="primary" data-act="apply">${isNew?'Ajouter':'Appliquer'}</button>
     ${isNew?'':`<button data-act="dup">Dupliquer</button><button class="danger" data-act="del">${ui.confirmDel?'Confirmer la suppression':'Supprimer'}</button>`}
   </div>
-  ${!isNew&&c.sc?`<button class="ghost" data-sc="${esc(c.sc)}" style="align-self:flex-start">Voir le tour ${esc(c.sc)} →</button>`:''}`;
+  ${!isNew&&c.sc?`<button class="ghost" data-sc="${esc(c.sc)}" style="align-self:flex-start">Voir le tour ${esc(c.sc)} →</button>`:''}${G?edChips(false):''}`;
 }
 function csvPanel(){
   return `<h2>Export CSV <button class="ghost" data-act="close" aria-label="Fermer">✕</button></h2>
