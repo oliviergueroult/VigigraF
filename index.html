@@ -642,7 +642,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 20h20</span>`:`<span class="status">Version du 14/12 20h20</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 14/12 20h32</span>`:`<span class="status">Version du 14/12 20h32</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
@@ -857,7 +857,7 @@ function homePanel(){
   <div><span>Conduite</span><b>${dur(tc)}</b></div><div><span>Moy. cond</span><b>${dur(Math.floor(tc/N))}</b></div><div><span>Moy. trav</span><b>${dur(Math.floor(tt/N))}</b></div></div>
   </div><div class="ov-col">
   <h3>Contrôles</h3>${al}
-  <div class="help"><p>Touchez une <b>course</b> ou une <b>étiquette SC</b> du graphique pour surligner son tour dans le graphique et dans le communiqué (et l'inverse : touchez une ligne du communiqué).</p>${G?`<p>Touchez à nouveau une course du tour surligné, ou une <b>relève</b>, pour la modifier : heures, ligne, conducteur, relève. Le communiqué se recalcule.</p>`:''}</div>
+  <div class="help"><p>Touchez une <b>course</b> ou une <b>étiquette SC</b> du graphique pour surligner son tour dans le graphique et dans le communiqué (et l'inverse : touchez une ligne du communiqué).</p>${G?`<p>Mode gestion : touchez une case horaire du graphique pour ouvrir sa course et la modifier (heures, temps de trajet, lieux, tour, relève) ; « Suivant » passe à la course suivante du tour. Le communiqué se recalcule.</p>`:''}</div>
   ${G?`<button data-act="add" style="align-self:flex-start">+ Ajouter une course</button>
   <button data-act="reset" class="${ui.confirmReset?'danger':''}" style="align-self:flex-start">${ui.confirmReset?'Confirmer : effacer mes modifications de ce graphicage':'Repartir des données du PDF (ce graphicage)'}</button>`:''}
   </div><div class="ov-col">
@@ -916,7 +916,7 @@ function tourPanel(sc){
     <label>Déplacement (min)<input id="t-depla" type="number" min="0" value="${t.depla||0}"></label>
     <label>Complément (min)<input id="t-comp" type="number" min="0" value="${t.comp||0}"></label>
     <label class="check full"><input id="t-repas" type="checkbox" ${t.repas?'checked':''}> Indemnité repas (m)</label>
-  </div></div></div>${G?edTour(sc):''}`;
+  </div></div></div>`;
 }
 function edTour(sc){
   const ps=D.P[sc],C=D.C[sc],R=S.rules;const on=ui.edShift!==false;
@@ -1302,6 +1302,7 @@ document.addEventListener('click',async e=>{
     catch(err){t.disabled=false;t.textContent='Enregistrer la version';const msg=err&&err.code==='conflict'?'Une autre version a été enregistrée entre-temps ; la page va se recharger.':(err&&(err.code==='not_granted'||err.code==='not_writer'))?"Vous n'avez pas le droit d'enregistrer cette page. Exportez en CSV pour garder vos modifications.":"L'enregistrement a échoué. Vos modifications restent dans ce navigateur.";
       const st=document.querySelector('.status');if(st){st.textContent=msg;st.classList.add('dirty');}}
     return;}
+  if(t.dataset.id&&G){const c=S.courses.find(x=>x.id===+t.dataset.id);if(c){if(!(c.rel&&c.rel.sc&&c.rel.sc===ui.sel))ui.sel=c.sc||ui.sel;ui.svSel=null;ui.q=ui.sel||'';openCourse(c.id);return;}}
   if(t.dataset.id){
     // dans le graphique : 1er toucher = surligner le tour (graphique + communiqué), 2e toucher sur ce tour = détail de la course
     if(t.classList.contains('c-reg')){const c=S.courses.find(x=>x.id===+t.dataset.id);if(c&&c.sc&&D.P[c.sc]&&ui.sel!==c.sc&&!(c.rel&&c.rel.sc===ui.sel)){selectTour(c.sc,true);return;}}
