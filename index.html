@@ -648,7 +648,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 15/12 07h20</span>`:`<span class="status">Version du 15/12 07h20</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> ${LIB.savedAt&&JSON.stringify(LIB)!==LIB0?'Modifications non publiées, enregistrées sur cet appareil ('+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))+') · ':''}En ligne : version du 15/12 07h20</span>`:`<span class="status">Version du 15/12 07h20</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
@@ -1084,7 +1084,7 @@ async function pubGo(){
     const tag='<scr'+'ipt type="application/json" id="state">';const i=html.indexOf(tag);const j=html.indexOf('</scr'+'ipt>',i);
     if(i<0||j<0)throw new Error('Page publiée illisible (données introuvables).');
     let nh=html.slice(0,i+tag.length)+js+html.slice(j);
-    nh=nh.replace(/const DATA_V='[0-9a-f]+';/,()=>"const DATA_V='"+dv+"';").replace(/· version \d\d\/\d\d \d\dh\d\d<\/span>/g,()=>'· version '+st+'</span>').replace(/Version du \d\d\/\d\d \d\dh\d\d/g,()=>'Version du '+st);
+    nh=nh.replace(/const DATA_V='[0-9a-f]+';/,()=>"const DATA_V='"+dv+"';").replace(/· version \d\d\/\d\d \d\dh\d\d<\/span>/g,()=>'· version '+st+'</span>').replace(/([Vv])ersion du \d\d\/\d\d \d\dh\d\d/g,(m,v)=>v+'ersion du '+st);
     const nsw=sw.replace(/const CACHE='[^']+';/,()=>"const CACHE='vigigraf-v1-"+dv.slice(0,8)+"';");
     const ref=await gh('/git/ref/heads/'+br);const base=await gh('/git/commits/'+ref.object.sha);
     const b1=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:nh,encoding:'utf-8'})});
