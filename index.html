@@ -248,6 +248,7 @@ header.top .gbar{margin-top:0}header.top .gbar .field,header.top .gbar .help{col
 @media (max-width:640px){.cform{grid-template-columns:1fr 1fr!important}.cform>label,.cform>.s2,.cform>.s3{grid-column:span 1}.cform>.full{grid-column:1/-1}}
 .edt .edk{min-width:108px;font-weight:400}
 .gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+header.top .gbar button.primary{background:#fff!important;color:#000!important;border:1px solid #fff!important;font-weight:700}
 .pubbox{flex-basis:100%;border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:#fff;color:var(--ink);font-size:13px}.pubbox .help{color:var(--muted)!important}header.top .pubbox{color:var(--ink)}header.top .pubbox .gbar button,header.top .pubbox .gbar button.ghost{color:var(--ink)!important;border:1px solid var(--ink)!important;background:#fff!important}header.top .pubbox .gbar button.primary{color:#fff!important;background:var(--ink)!important}
 .gtag{background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:12px;padding:3px 8px;border-radius:4px}
 </style><script>try{if(new URLSearchParams(location.search).get('graphique')==='true')document.documentElement.classList.add('vgb');else document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
@@ -979,7 +980,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-edsc]');if
 });
 function gestionBar(){
   if(!GOK)return '';
-  if(G)return `<div class="gbar"><span class="gtag">Mode gestion</span><button class="primary" data-gact="pub">Publier</button><button data-gact="export">Télécharger les modifications</button><button data-gact="quit">Quitter le mode gestion</button><span class="help">« Publier » met vos modifications en ligne pour tous : le site et Vigibus.</span></div>${pubBox()}`;
+  if(G)return `<div class="gbar"><span class="gtag">Mode gestion</span><button class="primary" data-gact="pub">Publier</button><button data-gact="undo">Version précédente</button><button data-gact="export">Télécharger les modifications</button><button data-gact="quit">Quitter le mode gestion</button><span class="help">« Publier » met vos modifications en ligne pour tous : le site et Vigibus.</span></div>${pubBox()}`;
   if(ui.gAsk)return `<div class="gbar"><label class="field">Code gestion <input id="gcode" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-lpignore="true" style="width:130px;-webkit-text-security:disc"></label><button data-gact="ok">Valider</button>${ui.gErr?`<span class="err">${esc(ui.gErr)}</span>`:''}</div>`;
   return `<div class="gbar"><button class="ghost" data-gact="ask">Accès gestion</button></div>`;
 }
@@ -1005,6 +1006,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-gact]');if
   if(G&&a==='pubno'){ui.pub=null;render();return;}
   if(G&&a==='pubcancel'){LIB=JSON.parse(LIB0);useGraph(CUR);dirty=false;undo=[];ui.banner=null;ui.pub=null;ui.pubErr='';try{localStorage.removeItem(APP_KEY);}catch(e){}if(ui.course&&!S.courses.find(x=>x.id===ui.course.id)){ui.course=null;ui.mode='home';}else if(ui.course){ui.course=JSON.parse(JSON.stringify(S.courses.find(x=>x.id===ui.course.id)));}render();return;}
   if(G&&a==='pubgo'){pubGo();return;}
+  if(G&&a==='undo'){if(!ghTok()){ui.pub='tok';ui.pubErr='';render();return;}undoAsk();return;}
+  if(G&&a==='undogo'){undoGo();return;}
   if(a==='export'){const name=`VigigraF_modifications_${new Date().toISOString().slice(0,10)}.json`;saveFile(name,new Blob([JSON.stringify(LIB)],{type:'application/json'})).catch(()=>{});return;}
 });
 
@@ -1034,6 +1037,10 @@ function pubBox(){
   const box=x=>`<div class="pubbox">${x}</div>`;
   if(ui.pub==='tok')return box(`<b>Clé de publication</b><p class="help" style="margin:4px 0 8px">À saisir une seule fois : elle reste enregistrée sur cet ordinateur uniquement, jamais dans le site.</p>
     <div class="gbar" style="margin-top:0"><input id="ghtok" type="password" autocomplete="off" placeholder="github_pat_…" style="width:320px"><button data-gact="tokok">Enregistrer la clé</button><button data-gact="pubno">Annuler</button></div>${ui.pubErr?`<p class="err">${esc(ui.pubErr)}</p>`:''}`);
+  if(ui.pub==='undoload')return box(`<b>Recherche de la dernière publication…</b>`);
+  if(ui.pub==='undono')return box(`<b>Rien à annuler.</b><p class="help" style="margin:4px 0 0">${esc(ui.undoMsg||'')}</p><div class="gbar" style="margin-top:8px"><button data-gact="pubno">Fermer</button></div>`);
+  if(ui.pub==='undo')return box(`<b>Revenir à la version précédente ?</b><p style="margin:6px 0">Cela annule pour tous la dernière publication :<br><i>${esc(ui.undoInfo.msg)}</i></p>${ui.pubErr?`<p class="err" style="margin:4px 0">${esc(ui.pubErr)}</p>`:''}<div class="gbar" style="margin-top:6px"><button class="primary" data-gact="undogo">Confirmer le retour</button><button data-gact="pubno">Annuler</button></div>`);
+  if(ui.pub==='undook')return box(`<b>Version précédente remise en ligne.</b><p class="help" style="margin:4px 0 0">Le site sera revenu à la version d'avant dans une à deux minutes. Rechargez ensuite cette page avant toute nouvelle modification.</p><div class="gbar" style="margin-top:8px"><button data-gact="pubno">Fermer</button></div>`);
   if(ui.pub==='run')return box(`<b>Publication en cours…</b><p class="help" style="margin:4px 0 0">Ne fermez pas la page.</p>`);
   if(ui.pub==='ok')return box(`<b>Publié (${esc(ui.pubAt||'')}).</b><p class="help" style="margin:4px 0 0">Le site sera à jour pour tous dans une à deux minutes. Vigibus reprendra la nouvelle version au plus tard demain, ou dès qu'un conducteur recharge son graphique.</p><div class="gbar" style="margin-top:8px"><button data-gact="pubno">Fermer</button></div>`);
   const d=pubDiff();const bad=d.g.filter(x=>x.iss&&x.iss.length);
@@ -1043,6 +1050,25 @@ function pubBox(){
     ${bad.length?`<p class="err" style="margin:4px 0">Publication bloquée : corrigez d'abord ${bad.length>1?'les erreurs':"l'erreur"} ci-dessus (chevauchement ou tour sur deux SV).</p>`:''}
     ${ui.pubErr?`<p class="err" style="margin:4px 0">${esc(ui.pubErr)}</p>`:''}
     <div class="gbar" style="margin-top:6px">${bad.length?'':`<button class="primary" data-gact="pubgo">Confirmer la publication</button>`}<button data-gact="pubcancel">Annuler les modifications</button><button class="ghost" data-gact="tokreset" style="font-size:12px">Changer la clé</button></div>`);}
+async function undoAsk(){
+  ui.pub='undoload';ui.pubErr='';render();
+  try{const repo=await gh('');const br=repo.default_branch;const ref=await gh('/git/ref/heads/'+br);const c=await gh('/git/commits/'+ref.object.sha);
+    const msg=(c.message||'').split('\n')[0];
+    if(!/^Publication du /.test(msg)){ui.pub='undono';ui.undoMsg="La dernière mise en ligne n'a pas été faite avec « Publier » (c'est une mise à jour du site ou un retour déjà fait) : ce bouton ne l'annule pas.";render();return;}
+    ui.undoInfo={br,sha:ref.object.sha,tree:c.tree.sha,parent:c.parents[0].sha,msg};ui.pub='undo';render();
+  }catch(e){ui.pub=e.status===401||e.status===403?'tok':'undono';ui.pubErr=e.status===401?'Clé refusée par GitHub.':'';ui.undoMsg=e.message||'Erreur.';render();}}
+async function undoGo(){
+  const u=ui.undoInfo;ui.pub='run';render();
+  try{const ref=await gh('/git/ref/heads/'+u.br);
+    if(ref.object.sha!==u.sha)throw new Error("Une autre publication a eu lieu entre-temps : rechargez la page et recommencez.");
+    const pc=await gh('/git/commits/'+u.parent);const pt=await gh('/git/trees/'+pc.tree.sha);
+    const f=n=>{const e=(pt.tree||[]).find(x=>x.path===n);if(!e)throw new Error(n+' introuvable dans la version précédente.');return {path:n,mode:'100644',type:'blob',sha:e.sha};};
+    const tr=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:u.tree,tree:[f('index.html'),f('sw.js')]})});
+    const cm=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'Retour à la version précédente (annule : '+u.msg+')',tree:tr.sha,parents:[u.sha]})});
+    await gh('/git/refs/heads/'+u.br,{method:'PATCH',body:JSON.stringify({sha:cm.sha})});
+    try{localStorage.removeItem(APP_KEY);}catch(e){}
+    ui.pub='undook';render();
+  }catch(e){ui.pub='undo';ui.pubErr=e.message||'Erreur.';render();}}
 async function pubGo(){
   const d=pubDiff();if(d.g.some(x=>x.iss.length))return;
   ui.pub='run';ui.pubErr='';render();
