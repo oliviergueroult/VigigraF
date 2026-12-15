@@ -647,7 +647,7 @@ function exitFull(){ui.full=false;document.documentElement.classList.remove('ful
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full){ui.full=false;document.documentElement.classList.remove('fullon');render();}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){exitFull();}});
 function header(){
-  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 15/12 06h43</span>`:`<span class="status">Version du 15/12 06h43</span>`;
+  const st=G?`<span class="status"><span class="gtag">Mode gestion</span> Enregistré sur cet appareil${LIB.savedAt?' · '+esc(new Date(LIB.savedAt).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):' · données des PDF'} · version 15/12 07h05</span>`:`<span class="status">Version du 15/12 07h05</span>`;
   const canSave=caps.artifact!==null;
   return `<header class="top">
     <div class="ttl"><img class="brandlogo" src="${LOGO}" alt="VigigraF" width="372" height="90">${ui.view==='home'?`<span class="eyebrow">Dépôt Saint-Pierre · ${LIB.order.length} ligne${LIB.order.length>1?'s':''}</span><h1>Lignes</h1></div>`:`<span class="eyebrow">Dépôt Saint-Pierre · ${esc(JL[ui.pick.jour])} ${esc(PL[ui.pick.periode])} · ${esc(ui.entry.pdf||S.version)}</span>
@@ -1003,6 +1003,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-gact]');if
   if(G&&a==='tokok'){const el=document.getElementById('ghtok');const v=(el&&el.value||'').trim();if(!v)return;try{localStorage.setItem('vg-gh-token',v);}catch(e){}ui.pub='conf';ui.pubErr='';render();return;}
   if(G&&a==='tokreset'){try{localStorage.removeItem('vg-gh-token');}catch(e){}ui.pub='tok';ui.pubErr='';render();return;}
   if(G&&a==='pubno'){ui.pub=null;render();return;}
+  if(G&&a==='pubcancel'){LIB=JSON.parse(LIB0);useGraph(CUR);dirty=false;undo=[];ui.banner=null;ui.pub=null;ui.pubErr='';try{localStorage.removeItem(APP_KEY);}catch(e){}if(ui.course&&!S.courses.find(x=>x.id===ui.course.id)){ui.course=null;ui.mode='home';}else if(ui.course){ui.course=JSON.parse(JSON.stringify(S.courses.find(x=>x.id===ui.course.id)));}render();return;}
   if(G&&a==='pubgo'){pubGo();return;}
   if(a==='export'){const name=`VigigraF_modifications_${new Date().toISOString().slice(0,10)}.json`;saveFile(name,new Blob([JSON.stringify(LIB)],{type:'application/json'})).catch(()=>{});return;}
 });
@@ -1041,7 +1042,7 @@ function pubBox(){
   return box(`<b>Publier ces modifications pour tous ?</b><ul style="margin:6px 0 6px 18px;padding:0">${li}</ul>
     ${bad.length?`<p class="err" style="margin:4px 0">Publication bloquée : corrigez d'abord ${bad.length>1?'les erreurs':"l'erreur"} ci-dessus (chevauchement ou tour sur deux SV).</p>`:''}
     ${ui.pubErr?`<p class="err" style="margin:4px 0">${esc(ui.pubErr)}</p>`:''}
-    <div class="gbar" style="margin-top:6px">${bad.length?'':`<button class="primary" data-gact="pubgo">Confirmer la publication</button>`}<button data-gact="pubno">Annuler</button><button class="ghost" data-gact="tokreset" style="font-size:12px">Changer la clé</button></div>`);}
+    <div class="gbar" style="margin-top:6px">${bad.length?'':`<button class="primary" data-gact="pubgo">Confirmer la publication</button>`}<button data-gact="pubcancel">Annuler les modifications</button><button class="ghost" data-gact="tokreset" style="font-size:12px">Changer la clé</button></div>`);}
 async function pubGo(){
   const d=pubDiff();if(d.g.some(x=>x.iss.length))return;
   ui.pub='run';ui.pubErr='';render();
