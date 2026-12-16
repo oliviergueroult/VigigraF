@@ -800,7 +800,7 @@ function board(){
       else if(fam==='night'&&e.code===LN().night.other){fill='var(--riau)';}
       else fill=css(lineOf(c.l).v); // tout terminus dans sa couleur (seuls Dépôt et Garé en gris)
       const x1=e.col*cw+2,w=cw-4;
-      const tip=e.park?`${(c.l==='15'||c.l==='15S')?'PARC':'Stationné en ligne'} à ${LIEUX[c.to]||c.to} ${hm(e.t)}`:e.garage?`${e.code==='G'?'Garé':'Rentrée dépôt'} ${hm(e.t)}`:`${c.t} ${c.l} · ${c.f} ${hm(c.d)} → ${c.to} ${hm(c.a)} · ${c.sc}${c.rel?' · relève '+hm(c.rel.t)+' par '+c.rel.sc:''}`;
+      const tip=e.park?`${(c.l==='15'||c.l==='15S')?'Mise au parc':'Stationné en ligne'} à ${LIEUX[c.to]||c.to} ${hm(e.t)}`:e.garage?`${e.code==='G'?'Garé':'Rentrée dépôt'} ${hm(e.t)}`:`${c.t} ${c.l} · ${c.f} ${hm(c.d)} → ${c.to} ${hm(c.a)} · ${c.sc}${c.rel?' · relève '+hm(c.rel.t)+' par '+c.rel.sc:''}`;
       g+=`<g class="c-reg" data-id="${c.id}"${dim}><title>${esc(tip)}</title><rect x="${x1}" y="${y0+31}" width="${w}" height="19" rx="3" fill="${fill}"/><text x="${x1+w/2}" y="${y0+44.5}" font-size="11" font-weight="600" text-anchor="middle" fill="${ink}">${hm(e.t%1440)}</text>${bad.has(c.id)&&!e.garage?`<rect x="${x1-2}" y="${y0+29}" width="${w+4}" height="23" rx="4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 2"/>`:''}</g>`;
       // code d'arrêt au-dessus : affiché s'il diffère de l'en-tête de colonne (règle du PDF)
       const HHf=D.heads[fam]||D.heads.main;const disp=(fam==='main'&&e.code===hubCode())?MAIN().hubShow:e.code;const head=HHf.h[e.col%2];
@@ -809,7 +809,7 @@ function board(){
       if(show){
         const dg=disp==='D'||disp==='G'||disp==='P';
         const nxE=ev.slice(i+1).find(x=>!x.arr);const parc15=(c.l==='15'||c.l==='15S')&&(disp==='P'||(disp==='D'&&!e.garage&&nxE&&nxE.code==='DROM'&&nxE.t-e.t===2));
-        const name=parc15?'PARC':disp==='D'?'Dépôt':disp==='G'?'Garé':disp==='P'?'Stationné':(NAMES[disp]||disp);
+        const name=parc15?(disp==='P'?'Mise au parc':'Sortie parc'):disp==='D'?'Dépôt':disp==='G'?'Garé':disp==='P'?'Stationné':(NAMES[disp]||disp);
         const cx=e.col*cw+cw/2;const hit=rels.some(r=>Math.abs(r.cx-cx)<cw/2+name.length*2.9+5);
         g+=`<text x="${cx}" y="${y0+(hit?11:25)}" font-size="${dg?11:10.5}" font-weight="${dg?700:500}" text-anchor="middle" fill="${dg?'var(--ink)':'var(--muted)'}" style="font-family:var(--f-body)"${dim}>${esc(name)}</text>`;
       }
